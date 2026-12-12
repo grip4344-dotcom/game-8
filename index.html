@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 반 게임 발표회</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;background:#f3f4f6;color:#1f2937}
+button{font:inherit;cursor:pointer}.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#6b7280}
+.btn{border:0;border-radius:10px;padding:9px 16px;background:#e5e7eb;font-weight:600}.btn.blue{background:#2563eb;color:#fff}.btn.pt{background:#f97316;color:#fff;font-size:16px;padding:13px 22px}.btn.green{background:#16a34a;color:#fff}.btn.sm{padding:5px 10px;font-size:13px}
+h1{text-align:center;margin:10px 0 4px;font-size:34px}.sub{text-align:center;color:#6b7280;margin-bottom:18px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px #0001;margin-bottom:18px}
+.ch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.ch h2{margin:0;font-size:20px}
+.banner{background:#e0f2fe;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}
+.stat{text-align:right;font-size:13px;color:#6b7280;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{background:#f9fafb;padding:9px;border-bottom:2px solid #e5e7eb}td{padding:9px;text-align:center;border-bottom:1px solid #f0f0f0}
+tr.r1{background:#fef9c3}tr.r2{background:#f1f5f9}tr.r3{background:#ffedd5}
+.legend{font-size:13px;color:#6b7280}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.g{position:relative;border-radius:12px;padding:20px 4px;text-align:center;font-weight:700;border:2px solid #e5e7eb;background:#fff;box-shadow:0 2px 6px #0001}
+.g.none{background:#e5e7eb;color:#9ca3af;box-shadow:none}.g.unr{background:#fefce8;border-color:#facc15}
+.g .badge{position:absolute;top:4px;right:4px;font-size:10px;background:#facc15;border-radius:6px;padding:1px 5px}
+.g.me{outline:3px solid #2563eb}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0 30px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:10px}.modal.on{display:flex}
+.box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.box.big{max-width:960px}.frame{width:100%;height:68vh;border:1px solid #ddd;border-radius:10px;background:#000}
+input[type=text],input[type=password],input[type=tel]{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;margin:6px 0 12px}
+.drop{border:2px dashed #94a3b8;border-radius:12px;padding:30px;text-align:center;color:#64748b;background:#f8fafc}.drop.hov{background:#e0f2fe}
+.msg{padding:10px;border-radius:10px;margin:8px 0;font-size:14px}.msg.err{background:#fee2e2;color:#b91c1c}.msg.ok{background:#dcfce7;color:#166534}.msg.info{background:#e0f2fe}
+#gate{position:fixed;inset:0;background:#f3f4f6;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px}
+.hide{display:none!important}textarea{width:100%;height:260px;font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(3,1fr)}h1{font-size:26px}table{font-size:13px}th,td{padding:6px 2px}}
+</style></head><body>
+
+<div id="gate"><div class="box">
+ <h2 style="text-align:center">🎮 우리 반 게임 발표회</h2>
+ <div id="gForm">
+  <label>학번 (7자리)</label><input id="sid" type="tel" maxlength="7" placeholder="예) 2610307 (26년 1학년 3반 7번)">
+  <label>비밀번호 (숫자 4자리)</label><input id="spw" type="password" inputmode="numeric" maxlength="4" placeholder="1234">
+  <button class="btn blue" style="width:100%" onclick="doLogin()">입장 / 가입 신청</button>
+  <p class="legend">처음이면 입력한 정보로 가입 신청이 되고, 선생님 승인 후 입장할 수 있어요.</p>
+ </div>
+ <div id="gMsg"></div>
+ <div style="text-align:right"><button class="btn sm" onclick="openAdminLogin()">🔐 교사</button></div>
+</div></div>
+
+<div class="wrap" id="app">
+ <div class="top"><span id="who"></span><button class="btn sm" onclick="logout()">로그아웃</button></div>
+ <h1>🎮 우리 반 게임 발표회 <span id="cl" style="font-size:.5em;color:#2563eb"></span></h1>
+ <div class="sub">발표회 등록 게임(1~30번) TOP 3 기록만 합산되는 실시간 종합 랭킹입니다!</div>
+ <div class="card">
+  <div class="ch"><h2>🏆 실시간 종합 명예의 전당</h2><button class="btn blue" onclick="refresh()">🔄 순위 새로고침</button></div>
+  <div class="banner">점수 기준: 게임별 🥇 1등 = 3점 / 🥈 2등 = 2점 / 🥉 3등 = 1점 (동점 시 1등 횟수 우선)</div>
+  <div class="stat" id="stat"></div>
+  <table><thead><tr><th>순위</th><th>닉네임</th><th>총점</th><th>🥇 1등 (3점)</th><th>🥈 2등 (2점)</th><th>🥉 3등 (1점)</th></tr></thead><tbody id="rank"></tbody></table>
+ </div>
+ <div class="card">
+  <div class="ch"><h2>🕹️ 게임 선택하기 (1번 ~ 30번)</h2><span class="legend">⬜ 랭킹 반영 / 🟨 점수 미반영 / ⬛ 미등록</span></div>
+  <div class="grid" id="grid"></div>
+ </div>
+ <div class="acts">
+  <button class="btn pt" onclick="openUpload()">📤 내 게임 업로드 / 수정하기</button>
+  <button class="btn" style="padding:13px 22px" onclick="openPrompt()">📋 학생용 배포프롬프트 복사하기</button>
+ </div>
+</div>
+
+<!-- 게임 모달 -->
+<div class="modal" id="mPlay"><div class="box big">
+ <div class="ch"><h2 id="pTitle"></h2><button class="btn" onclick="closePlay()">✖ 닫기</button></div>
+ <div id="pInfo" class="legend" style="margin:6px 0"></div>
+ <iframe id="frame" class="frame" sandbox="allow-scripts"></iframe>
+ <div id="pMsg"></div>
+</div></div>
+
+<!-- 업로드 모달 -->
+<div class="modal" id="mUp"><div class="box">
+ <div class="ch"><h2>📤 게임 업로드 / 수정</h2><button class="btn sm" onclick="close_('mUp')">✖</button></div>
+ <p id="upSlot"></p>
+ <div class="drop" id="drop" onclick="fileIn.click()">여기에 .html 파일을 끌어다 놓거나 클릭하세요<br><small>(단일 HTML 파일, 약 700KB 이하)</small></div>
+ <input type="file" id="fileIn" accept=".html,.htm" class="hide">
+ <div id="upRes"></div>
+ <div id="upOpt" class="hide">
+  <label><input type="checkbox" id="chkRank"> 랭킹 반영 게임으로 설정 (점수 연동 코드 필요)</label><br>
+  <label id="keepLbl" class="hide"><input type="checkbox" id="chkKeep" checked> 기존 TOP 3 기록 유지</label><br><br>
+  <button class="btn green" style="width:100%" onclick="doUpload()">업로드</button>
+ </div>
+</div></div>
+
+<!-- 프롬프트 모달 -->
+<div class="modal" id="mPrompt"><div class="box">
+ <div class="ch"><h2>📋 배포프롬프트</h2><button class="btn sm" onclick="close_('mPrompt')">✖</button></div>
+ <p class="legend">복사해서 AI에게 붙여 넣고, 맨 아래에 내 게임 코드를 넣으세요.</p>
+ <textarea id="promptTxt" readonly></textarea><br>
+ <button class="btn blue" onclick="copyPrompt()">📋 전체 복사</button><span id="cpMsg"></span>
+</div></div>
+
+<!-- 관리자 로그인 -->
+<div class="modal" id="mAdL"><div class="box">
+ <h2>🔐 교사 관리자</h2><input id="adPw" type="password" placeholder="관리자 비밀번호">
+ <button class="btn blue" onclick="adminLogin()">확인</button> <button class="btn" onclick="close_('mAdL')">취소</button><div id="adMsg"></div>
+</div></div>
+
+<!-- 관리자 패널 -->
+<div class="modal" id="mAdmin"><div class="box big">
+ <div class="ch"><h2>👩‍🏫 교사 관리자 패널</h2><button class="btn" onclick="close_('mAdmin');refresh()">✖ 닫기</button></div>
+ <h3>학생 승인 <button class="btn green sm" onclick="approveAll()">일괄 승인</button></h3>
+ <table><thead><tr><th>학번</th><th>신청 시간</th><th>상태</th><th></th></tr></thead><tbody id="adUsers"></tbody></table>
+ <h3>게임 랭킹 적용 제어</h3>
+ <table><thead><tr><th>번호</th><th>자동 판별</th><th>랭킹 적용</th><th>삭제</th></tr></thead><tbody id="adGames"></tbody></table>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ================= ★ firebaseConfig 붙여넣는 곳 ★ =================
+   Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 의 설정값을 아래에 붙여넣으세요.
+   apiKey가 비어 있으면 '테스트 모드'(브라우저 localStorage + 더미 데이터)로 동작합니다. */
+const firebaseConfig = {
+  apiKey: "AIzaSyBZQsOqXrGklpDbDp2fq2NLeAnbwWzsj1Y",
+  authDomain: "games-63afd.firebaseapp.com",
+  projectId: "games-63afd",
+  storageBucket: "games-63afd.firebasestorage.app",
+  messagingSenderId: "618970553462",
+  appId: "1:618970553462:web:9e2df9ca64325e28265357",
+  measurementId: "G-Z660YCV1FY"
+};
+const CLASS_ID = "c8"; // ★ 반 이름표: 1반 c1, 2반 c2 ... 8반 c8 (영어+숫자만, 반마다 다르게!)
+const CLASS_LABEL = "8반"; // 화면 제목 옆에 표시되는 이름
+const ADMIN_PASSWORD = "2580"; // ★ 반드시 변경하세요 (테스트용)
+/* ================================================================ */
+
+const PROMPT_TEXT = "아래 [내 게임 코드]를 우리 반 게임공유사이트와 100% 호환되는 단일 HTML 파일로 바꿔 주세요.\n\n[필수 규칙]\n1. 내가 만든 게임의 디자인, 규칙, 조작 방법은 100% 그대로 유지하세요.\n2. 외부 CSS/JS 파일 없이 <style>과 <script>를 모두 안에 넣은 완벽한 단일 .html 파일 하나로, 전체 코드를 빠짐없이 출력하세요. (외부 이미지·CDN 대신 이모지, CSS, canvas로 대체)\n3. 게임이 끝나는 시점(Game Over 또는 클리어)에 결과창을 띄우세요. 결과창에는 최종 점수, 닉네임 입력칸(이전 입력값은 기억), [점수 등록] 버튼, [다시 하기] 버튼을 넣으세요.\n4. [점수 등록]을 누르면 반드시 아래 코드를 그대로 실행하세요. (한 글자도 바꾸지 마세요)\n   window.parent.postMessage({ type: 'GAME_OVER', score: Number(최종점수), nickname: String(닉네임) }, '*');\n   - 점수는 높을수록 좋은 숫자여야 합니다. (시간 기록처럼 낮을수록 좋은 경우, 점수로 환산하세요)\n   - 점수 체계가 전혀 없는 비경쟁/체험형 게임이면 postMessage를 넣지 마세요.\n5. iframe 안에서 실행됩니다. 화면 크기가 유동적이므로 html, body를 width:100vw; height:100vh; margin:0; overflow:hidden 으로 하고, 모든 요소와 canvas가 창 크기에 맞춰 줄어들게(반응형) 만드세요. 스크롤이 생기거나 화면이 잘리면 안 됩니다. 마우스와 터치 모두 동작하게 하세요.\n6. localStorage, 팝업(alert/prompt), 새 창 열기는 쓰지 마세요.\n7. 설명 없이 코드 블록 하나로만 출력하세요.\n\n[내 게임 코드]\n(여기에 붙여 넣기)\n";
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cls:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const FB=!!firebaseConfig.apiKey; let fdb;
+if(FB){firebase.initializeApp(firebaseConfig);fdb=firebase.firestore();}
+
+/* ---------- 데이터 계층 (Firestore: users/{학번}, games/game_01~30) ---------- */
+const LS='gs_db_v1_'+CLASS_ID;
+const L={load(){return JSON.parse(localStorage.getItem(LS)||'null')},save(d){localStorage.setItem(LS,JSON.stringify(d))}};
+const DB={
+ async getUser(id){if(FB){const d=await fdb.collection(CLASS_ID+'_users').doc(id).get();return d.exists?d.data():null}return (L.load().users[id])||null},
+ async setUser(id,u){if(FB)return fdb.collection(CLASS_ID+'_users').doc(id).set(u,{merge:true});const d=L.load();d.users[id]={...d.users[id],...u};L.save(d)},
+ async users(){if(FB){const s=await fdb.collection(CLASS_ID+'_users').get();return s.docs.map(x=>x.data())}return Object.values(L.load().users)},
+ async games(){if(FB){const s=await fdb.collection(CLASS_ID+'_games').get();const o={};s.docs.forEach(x=>o[+x.id.split('_')[1]]=x.data());return o}return L.load().games},
+ async setGame(n,g){if(FB)return fdb.collection(CLASS_ID+'_games').doc('game_'+pad(n)).set(g);const d=L.load();d.games[n]=g;L.save(d)},
+ async delGame(n){if(FB)return fdb.collection(CLASS_ID+'_games').doc('game_'+pad(n)).delete();const d=L.load();delete d.games[n];L.save(d)}
+};
+function demoHtml(n,ranked){
+ const post=ranked?`window.parent.postMessage({type:'GAME_OVER',score:Number(s),nickname:String(nick)},'*');`:'';
+ return `<!DOCTYPE html><html><body style="margin:0;width:100vw;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;background:#eef">
+<h2>데모 게임 ${n}번</h2><div id=t>10초 안에 최대한 많이 클릭!</div><button id=b style="font-size:40px;padding:20px 40px">클릭 🖱️</button>
+<script>let s=0,left=10,on=0,nick=localStorage&&'';const b=document.getElementById('b'),t=document.getElementById('t');
+b.onclick=()=>{if(!on){on=1;const i=setInterval(()=>{left--;t.textContent='남은 시간 '+left+'  점수 '+s;if(left<=0){clearInterval(i);on=0;end()}},1000)}s++;t.textContent='점수 '+s};
+function end(){const nick=prompt?'':'' ;b.disabled=true;t.innerHTML='끝! 점수 '+s+'<br><input id=n placeholder=닉네임> <button onclick="send()">점수 등록</button>'}
+function send(){const nick=document.getElementById('n').value||'익명';${post}t.textContent='등록 완료! 점수 '+s}<\/script></body></html>`;
+}
+async function seed(){
+ if(FB||L.load())return;
+ const names=['번개','코딩왕','하늘','민트초코','고양이','파이썬','별빛','도토리','라면','유니콘','피카','솜사탕'];
+ const d={users:{},games:{}};
+ const h=await sha('1234');
+ [['2610101','approved'],['2610307','approved'],['2610205','pending'],['2610310','pending']].forEach(([i,s])=>d.users[i]={id:i,pw:h,status:s,createdAt:Date.now()-Math.random()*1e7});
+ const regs=[...Array(17).keys()].map(i=>i+1);
+ regs.forEach((n,i)=>{const ranked=i<14;const top=ranked?[0,1,2].map(k=>({nickname:names[(n*(k+2)+k)%names.length],score:100-k*10-((n*7)%9)})):[];
+  d.games[n]={ranked,auto:ranked,html:demoHtml(n,ranked),top,updated:Date.now()}});
+ L.save(d);
+}
+
+/* ---------- 상태 ---------- */
+let ME=null,GAMES={},curGame=null,upHtml=null,upAuto=false;
+const close_=id=>$(id).classList.remove('on'), open_=id=>$(id).classList.add('on');
+const gmsg=(t,c='info')=>$('gMsg').innerHTML=`<div class="msg ${c}">${t}</div>`;
+
+async function doLogin(){
+ const id=$('sid').value.trim(),pw=$('spw').value.trim();
+ if(!/^\d{7}$/.test(id))return gmsg('학번은 정확히 7자리 숫자여야 해요. (년도2+학년1+반2+번호2)','err');
+ const num=+id.slice(5);if(num<1||num>30)return gmsg('번호(끝 2자리)는 01~30이어야 해요.','err');
+ if(!/^\d{4}$/.test(pw))return gmsg('비밀번호는 숫자 4자리예요.','err');
+ const h=await sha(pw),u=await DB.getUser(id);
+ if(!u){await DB.setUser(id,{id,pw:h,status:'pending',createdAt:Date.now()});return gmsg('가입 신청이 완료되었습니다. 선생님의 승인을 기다려주세요.','ok')}
+ if(u.pw!==h)return gmsg('비밀번호가 일치하지 않아요.','err');
+ if(u.status!=='approved')return gmsg('승인 대기 중입니다. 선생님의 승인을 기다려주세요.','info');
+ localStorage.setItem('gs_me_'+CLASS_ID,JSON.stringify({id,pw:h}));enter(id);
+}
+function enter(id){ME=id;$('gate').classList.add('hide');$('who').textContent='👤 학번 '+id;refresh()}
+function logout(){localStorage.removeItem('gs_me_'+CLASS_ID);location.reload()}
+async function autoLogin(){
+ const s=JSON.parse(localStorage.getItem('gs_me_'+CLASS_ID)||'null');if(!s)return;
+ const u=await DB.getUser(s.id);if(u&&u.pw===s.pw&&u.status==='approved')enter(s.id)
+}
+
+/* ---------- 랭킹 ---------- */
+async function refresh(){
+ GAMES=await DB.games();
+ const sc={};let target=0,have=0;
+ for(let n=1;n<=30;n++){const g=GAMES[n];if(!g||!g.ranked)continue;target++;
+  const top=(g.top||[]).slice(0,3);if(top.length)have++;
+  top.forEach((t,i)=>{const o=sc[t.nickname]=sc[t.nickname]||{nick:t.nickname,p:0,c:[0,0,0]};o.p+=3-i;o.c[i]++})}
+ const arr=Object.values(sc).sort((a,b)=>b.p-a.p||b.c[0]-a.c[0]||b.c[1]-a.c[1]||b.c[2]-a.c[2]).slice(0,10);
+ $('stat').textContent=`집계 대상 게임: ${target}개 (기록 보유: ${have}개)`;
+ const med=['🥇','🥈','🥉'];
+ $('rank').innerHTML=arr.length?arr.map((o,i)=>`<tr class="${i<3?'r'+(i+1):''}"><td>${med[i]||i+1}</td><td>${esc(o.nick)}</td><td><b>${o.p}</b></td><td>${o.c[0]}</td><td>${o.c[1]}</td><td>${o.c[2]}</td></tr>`).join(''):'<tr><td colspan=6>아직 기록이 없어요</td></tr>';
+ let h='';const mine=ME?+ME.slice(5):0;
+ for(let n=1;n<=30;n++){const g=GAMES[n];const cls=!g?'none':g.ranked?'':'unr';
+  h+=`<button class="g ${cls} ${n===mine?'me':''}" onclick="play(${n})">${n}번 게임${g&&!g.ranked?'<span class="badge">점수 미반영</span>':''}</button>`}
+ $('grid').innerHTML=h;
+}
+
+/* ---------- 플레이 ---------- */
+function play(n){
+ const g=GAMES[n];if(!g)return alert('아직 등록된 게임이 없습니다.');
+ curGame=n;$('pTitle').textContent=n+'번 게임';$('pMsg').innerHTML='';
+ $('pInfo').textContent=g.ranked?'🏆 랭킹 반영 게임 — 게임이 끝나면 점수가 자동 등록돼요.':'🟨 점수 미반영 게임 — 즐기기만 하는 게임이에요.';
+ $('frame').srcdoc=g.html;open_('mPlay');
+}
+function closePlay(){$('frame').srcdoc='';curGame=null;close_('mPlay');refresh()}
+window.addEventListener('message',async e=>{
+ if(!curGame||e.source!==$('frame').contentWindow)return;
+ const d=e.data;if(!d||d.type!=='GAME_OVER')return;
+ const g=GAMES[curGame];if(!g||!g.ranked)return;
+ const score=Number(d.score),nick=String(d.nickname||'').trim().slice(0,12);
+ if(!isFinite(score)||!nick)return;
+ const fresh=(await DB.games())[curGame]||g;
+ let top=(fresh.top||[]).slice();
+ const ex=top.find(t=>t.nickname===nick);
+ if(ex){if(score>ex.score)ex.score=score}else top.push({nickname:nick,score});
+ top.sort((a,b)=>b.score-a.score);top=top.slice(0,3);
+ fresh.top=top;await DB.setGame(curGame,fresh);GAMES[curGame]=fresh;
+ const rk=top.findIndex(t=>t.nickname===nick);
+ $('pMsg').innerHTML=`<div class="msg ok">${esc(nick)}님 ${score}점 전송 완료! ${rk>=0?['🥇 1등','🥈 2등','🥉 3등'][rk]+' 기록이에요 🎉':'TOP 3에는 아쉽게 들지 못했어요.'}</div>`;
+});
+
+/* ---------- 업로드 ---------- */
+function openUpload(){
+ const n=+ME.slice(5);upHtml=null;$('upRes').innerHTML='';$('upOpt').classList.add('hide');
+ $('upSlot').innerHTML=`내 슬롯: <b>${n}번 게임</b> (학번 끝 2자리로 자동 지정)${GAMES[n]?' — 이미 등록됨, 덮어쓰기됩니다.':''}`;
+ $('keepLbl').classList.toggle('hide',!GAMES[n]);open_('mUp');
+}
+const scan=t=>/postMessage/.test(t)&&/GAME_OVER/.test(t);
+function readFile(f){
+ if(!f)return;
+ if(!/\.html?$/i.test(f.name))return $('upRes').innerHTML='<div class="msg err">.html 파일만 올릴 수 있어요.</div>';
+ if(f.size>700*1024)return $('upRes').innerHTML='<div class="msg err">파일이 너무 커요 (700KB 이하).</div>';
+ const r=new FileReader();r.onload=()=>{upHtml=r.result;upAuto=scan(upHtml);$('chkRank').checked=upAuto;
+  $('upRes').innerHTML=`<div class="msg info">📄 ${esc(f.name)} — ${upAuto?'점수 연동 코드가 감지되어 [랭킹 반영 게임]으로 자동 분류됩니다.':'점수 연동 코드가 없어 [점수 미반영 게임]으로 자동 분류됩니다.'}</div>`;
+  $('upOpt').classList.remove('hide')};r.readAsText(f);
+}
+async function doUpload(){
+ const n=+ME.slice(5),old=GAMES[n];
+ const ranked=$('chkRank').checked;
+ if(ranked&&!upAuto&&!confirm('점수 연동 코드가 감지되지 않았어요. 그래도 랭킹 반영으로 할까요?'))return;
+ const keep=old&&$('chkKeep').checked;
+ await DB.setGame(n,{ranked,auto:upAuto,html:upHtml,top:keep?(old.top||[]):[],updated:Date.now()});
+ close_('mUp');await refresh();alert(n+'번 게임이 등록되었어요!');
+}
+const drop=$('drop');
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hov')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('hov')}));
+drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
+$('fileIn').addEventListener('change',e=>readFile(e.target.files[0]));
+
+/* ---------- 프롬프트 ---------- */
+function openPrompt(){$('promptTxt').value=PROMPT_TEXT;$('cpMsg').textContent='';open_('mPrompt')}
+async function copyPrompt(){
+ try{await navigator.clipboard.writeText(PROMPT_TEXT)}catch(e){$('promptTxt').select();document.execCommand('copy')}
+ $('cpMsg').textContent=' ✅ 복사되었어요!';
+}
+
+/* ---------- 관리자 ---------- */
+function openAdminLogin(){$('adPw').value='';$('adMsg').innerHTML='';open_('mAdL')}
+async function adminLogin(){
+ if($('adPw').value!==ADMIN_PASSWORD)return $('adMsg').innerHTML='<div class="msg err">비밀번호가 틀렸어요.</div>';
+ close_('mAdL');GAMES=await DB.games();await renderAdmin();open_('mAdmin');
+}
+async function renderAdmin(){
+ const us=(await DB.users()).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||a.id.localeCompare(b.id));
+ $('adUsers').innerHTML=us.map(u=>`<tr><td>${u.id}</td><td>${new Date(u.createdAt).toLocaleString('ko-KR')}</td><td>${u.status==='approved'?'✅ 승인':'⏳ 대기'}</td><td>${u.status==='approved'?'':`<button class="btn green sm" onclick="approve('${u.id}')">승인</button>`}</td></tr>`).join('')||'<tr><td colspan=4>신청자 없음</td></tr>';
+ GAMES=await DB.games();
+ $('adGames').innerHTML=Object.keys(GAMES).sort((a,b)=>a-b).map(n=>{const g=GAMES[n];return `<tr><td>${n}번</td><td>${g.auto?'연동 감지':'연동 없음'}</td><td><label><input type="checkbox" ${g.ranked?'checked':''} onchange="toggleRank(${n},this.checked)"> ${g.ranked?'랭킹 적용':'점수 미반영'}</label></td><td><button class="btn sm" onclick="delGame(${n})">삭제</button></td></tr>`}).join('');
+}
+async function approve(id){await DB.setUser(id,{status:'approved'});renderAdmin()}
+async function approveAll(){for(const u of await DB.users())if(u.status!=='approved')await DB.setUser(u.id,{status:'approved'});renderAdmin()}
+async function toggleRank(n,v){const g=GAMES[n];g.ranked=v;await DB.setGame(n,g);renderAdmin()}
+async function delGame(n){if(confirm(n+'번 게임을 삭제할까요?')){await DB.delGame(n);renderAdmin()}}
+
+$('cl').textContent=CLASS_LABEL;
+seed().then(()=>{autoLogin();refresh()});
+</script></body></html>
